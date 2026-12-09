@@ -1,0 +1,8 @@
+# Name,   Type, SubType, Offset,   Size
+# 16 MB flash: 4 MB for the program, the rest (11.9 MB) for the art.
+# The uploader always writes to 0xe000, so otadata must sit there (not nvs, our settings).
+# The LittleFS partition uses the "spiffs" subtype because that is what the tools look for.
+nvs,      data, nvs,     0x9000,   0x5000
+otadata,  data, ota,     0xe000,   0x2000
+app0,     app,  ota_0,   0x10000,  0x400000
+littlefs, data, spiffs,  0x410000, 0xBF0000
