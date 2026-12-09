@@ -23,7 +23,7 @@ A press counts when the knob is let go, because until then it could become a 3-s
 
 | | |
 |---|---|
-| Art downloaded and checked | Done; 10 strips re-rolled, so the manifest has newer task IDs than `BUILD_BRIEF.md` |
+| Art downloaded and checked | Done; 10 strips re-rolled, and a brown pitbull added, so the manifest is newer than `BUILD_BRIEF.md` |
 | Converter, firmware, bring-up sketch | Written, and they compile |
 | App behaviour | Tested in the simulator |
 | **Anything on the real board** | **Not tested yet: the board arrives Thu Dec 10** |
@@ -52,7 +52,7 @@ Still to prove on the board:
 - [ ] No flicker while a scene loads or a setting saves (reading flash can disturb this type of screen)
 - [ ] Free PSRAM unchanged after 100 scene changes
 - [ ] An hour asleep; unplugged while asleep
-- [ ] All five pets look right
+- [ ] All six pets look right
 
 ## How it works
 

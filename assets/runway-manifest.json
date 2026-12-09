@@ -41,6 +41,19 @@
       ],
       "hand_style": "palm"
     },
+    "pitbull": {
+      "base": "d5ebfb6e-8d72-4311-a64e-07475e6a61ca",
+      "walk_strip": "be8e7418-8176-4e88-8531-1979e852ffaf",
+      "pose_strip": "7dedb9e9-fe2f-476d-943c-97422419046a",
+      "walk_mode": "walk",
+      "scenes": [
+        "home",
+        "park",
+        "garden",
+        "beach"
+      ],
+      "hand_style": "palm"
+    },
     "unicorn": {
       "base": "a3eec235-e54c-4756-a603-d1167663a1ee",
       "walk_strip": "288a3008-b9c8-445c-a9ff-5737419d4e36",

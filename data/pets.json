@@ -52,6 +52,23 @@
    "petted_x": 138
   },
   {
+   "id": "pitbull",
+   "name": "Pitbull",
+   "walk_mode": "walk",
+   "speed": 40,
+   "scenes": [
+    "home",
+    "park",
+    "garden",
+    "beach"
+   ],
+   "hand_style": "palm",
+   "toy": "ball",
+   "coats": [],
+   "petted_top": 28,
+   "petted_x": 140
+  },
+  {
    "id": "unicorn",
    "name": "Unicorn",
    "walk_mode": "walk",
