@@ -1,0 +1,175 @@
+{
+ "pets": [
+  {
+   "id": "cat",
+   "name": "Cat",
+   "walk_mode": "walk",
+   "speed": 40,
+   "scenes": [
+    "home",
+    "garden",
+    "city",
+    "park"
+   ],
+   "hand_style": "palm",
+   "toy": "yarn",
+   "coats": [
+    {
+     "id": "grey_tabby",
+     "name": "Grey tabby",
+     "petted_top": 16,
+     "petted_x": 139
+    },
+    {
+     "id": "grey_tabby_white",
+     "name": "Grey tabby white",
+     "petted_top": 16,
+     "petted_x": 139
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "petted_top": 14,
+     "petted_x": 138
+    }
+   ]
+  },
+  {
+   "id": "dog",
+   "name": "Dog",
+   "walk_mode": "walk",
+   "speed": 40,
+   "scenes": [
+    "home",
+    "park",
+    "forest",
+    "beach"
+   ],
+   "hand_style": "palm",
+   "toy": "ball",
+   "coats": [],
+   "petted_top": 30,
+   "petted_x": 138
+  },
+  {
+   "id": "pitbull",
+   "name": "Pitbull",
+   "walk_mode": "walk",
+   "speed": 40,
+   "scenes": [
+    "home",
+    "park",
+    "garden",
+    "beach"
+   ],
+   "hand_style": "palm",
+   "toy": "ball",
+   "coats": [],
+   "petted_top": 28,
+   "petted_x": 140
+  },
+  {
+   "id": "unicorn",
+   "name": "Unicorn",
+   "walk_mode": "walk",
+   "speed": 40,
+   "scenes": [
+    "home",
+    "meadow",
+    "sky",
+    "forest"
+   ],
+   "hand_style": "palm",
+   "toy": "ball",
+   "coats": [],
+   "petted_top": 11,
+   "petted_x": 139
+  },
+  {
+   "id": "dragon",
+   "name": "Dragon",
+   "walk_mode": "walk",
+   "speed": 40,
+   "scenes": [
+    "home",
+    "desert",
+    "canyon",
+    "garden"
+   ],
+   "hand_style": "palm",
+   "toy": "ball",
+   "coats": [],
+   "petted_top": 55,
+   "petted_x": 147
+  },
+  {
+   "id": "bird",
+   "name": "Bird",
+   "walk_mode": "fly",
+   "speed": 60,
+   "scenes": [
+    "home",
+    "sky",
+    "forest",
+    "park"
+   ],
+   "hand_style": "finger",
+   "toy": "feather_wand",
+   "coats": [],
+   "petted_top": 30,
+   "petted_x": 122
+  }
+ ],
+ "scenes": {
+  "home": {
+   "ground_y": 400
+  },
+  "park": {
+   "ground_y": 392
+  },
+  "forest": {
+   "ground_y": 396
+  },
+  "garden": {
+   "ground_y": 396
+  },
+  "city": {
+   "ground_y": 420
+  },
+  "sky": {
+   "ground_y": 380
+  },
+  "meadow": {
+   "ground_y": 390
+  },
+  "beach": {
+   "ground_y": 392
+  },
+  "desert": {
+   "ground_y": 382
+  },
+  "canyon": {
+   "ground_y": 382
+  }
+ },
+ "hand": {
+  "tones": [
+   "fair",
+   "light",
+   "medium",
+   "medium_dark",
+   "deep"
+  ],
+  "styles": {
+   "palm": {
+    "touch_x": 44,
+    "touch_y": 172
+   },
+   "finger": {
+    "touch_x": 38,
+    "touch_y": 187
+   }
+  },
+  "default_tone": "medium"
+ }
+}
