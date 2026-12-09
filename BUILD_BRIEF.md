@@ -1,0 +1,39 @@
+# Build brief: classroom pet firmware
+Build alientrails/digital-classroom-pet (GitHub, empty). First commit this brief as BUILD_BRIEF.md and the manifest below as assets/runway-manifest.json.
+## Goal
+Offline ESP32-S3 firmware for the Elecrow CrowPanel 2.1" HMI ESP32 Rotary Display (480x480 round touch, knob) that shows a gentle class pet for a third-grade class. The main feature is a one-press sleep mode that only a person can wake. No hunger or stats.
+## Hardware (from Elecrow's wiki and repo; confirm on arrival Thu Dec 10)
+- ESP32-S3R8, 8 MB octal PSRAM, 16 MB flash.
+- ST7701 RGB panel: Arduino_GFX Arduino_ESP32RGBPanel + Arduino_ST7701_RGBPanel, init st7701_type5_init_operations. RGB pins CS16 SCK2 SDA1 DE40 VSYNC7 HSYNC15 PCLK41; R 46/3/8/18/17; G 14/13/12/11/10/9; B 5/45/48/47/21. Backlight GPIO6 (PWM).
+- Touch I2C SDA38/SCL39, chip unnamed: copy the driver from Elecrow's example.
+- PCF8574 at 0x21: P0 touch reset, P2 touch int, P3 LCD power, P4 LCD reset, P5 knob press.
+- Encoder A GPIO42, B GPIO4.
+- Elecrow examples: Arduino IDE 2.x, LVGL 8.3.11, Board21.h/.cpp.
+## Steps
+1. Get the art. For every task ID in runway-manifest.json, call the Runway MCP get_task for a fresh URL and save to its raw_path. If Runway isn't connected, ask Nigel. Commit raw files + manifest. Open each strip and check it has 4 separate matching frames and a transparent background; list any re-rolls for Nigel. Nobody has looked at the art yet.
+2. Bring up the board (needs hardware). Start from Elecrow's example repo and Board21 files, same library versions, LVGL 8.3.11. One test sketch: color bars, touch coordinates, encoder steps and presses, backlight fade. Note the touch chip in the README.
+3. Write tools/convert_assets.py:
+   - Split each 4-cell strip into quarters (fall back to the 4 largest alpha blobs). Trim to alpha bounds, scale all frames of a pet by one factor, paste on a 192x192 canvas with feet on y=184. Save *_r_* and mirrored *_l_* (LVGL 8.3 can't flip).
+   - Cat: one folder per coat (grey_tabby default, grey_tabby_white, orange spare), each a full set.
+   - Hand: two styles (palm for cat/dog/unicorn/dragon, finger for the bird), 5 tones each (fair, light, medium, medium_dark, deep). Same split; one scale per style; 192x192 canvas with the cuff at the top edge; no mirrors. Record the top y of each pet's petted frame so the hand lands at the right height.
+   - Backgrounds to 1920x480 JPEG q85, ground line y=336. Items 96x96, icons 72x72, portrait 256x256.
+   - Write data/pets.json: id, name, walk mode (walk or fly), speed px/s (40, bird 60), scene list, hand_style, cat coats, hand tones.
+4. Build in milestones, flashing and testing each:
+   1. Home background and the cat sitting, decoded from LittleFS into PSRAM.
+   2. Walking with the background scrolling, left and right (pet stays near x 200-280, 4 walk frames at 6 fps).
+   3. Sleep and wake: knob press, pet lies down, 1.5 s fade to 15% backlight, 2 fps, breathing scale 100-103% every 3 s, one z every 8 s. Wakes only on knob press (or tap if touch-wake is on). State saved in NVS and restored on boot.
+   4. Ring menu (Pet, Play, Explore, Sleep; closes after 6 s) and reactions: Pet = hand strokes twice in the chosen tone and the pet's hand style while it shows its petted pose, then hearts (the bird lands and sits first). Play = toy drops in, pet chases. Tap the ground = walk there.
+   5. Travel: Home, scene 1-3, Home with fades, every 2-4 min by default or Explore.
+   6. Pet picker (cat adds a coat step) and Settings (hold knob 3 s): change pet, cat coat, hand skin tone, awake and sleep brightness or screen off, touch-wake, sounds off by default, travel frequency, reset.
+   7. All five pets checked on the real screen.
+5. Keep it simple: Wi-Fi and BLE off, no stats, no sound unless Settings turns it on. PlatformIO, Arduino framework, partitions.csv with 4 MB app and LittleFS for the rest, PSRAM OPI. Debounce the knob at 50 ms and ignore a second press within 600 ms.
+## Done means
+- A knob press puts the pet to sleep within 2 s from any awake screen.
+- An hour asleep changes nothing but breathing and the z; knob turns do nothing.
+- Unplugged while asleep, it boots back asleep.
+- Awake animation at 20 fps or better; free PSRAM unchanged after 100 scene changes.
+- Hand tone and cat coat changes show on the next pet and survive a reboot.
+- A sixth pet needs only new art and a pets.json entry.
+
+## Manifest (Runway task IDs; strips: 4 equal cells, transparent PNG, facing right)
+{"pets":{"cat":{"walk_mode":"walk","scenes":["home","garden","city","park"],"coats":{"orange":{"base":"e2e7b9dc-66ab-4fff-8ac5-6c6bcc6051f1","walk_strip":"7c20a8f6-c6ac-4b83-8441-c3faaea8c2cd","pose_strip":"c3acf70e-8657-4eac-a6df-7eb998f173b3"},"grey_tabby":{"base":"d35794e0-ccbd-4b95-8e4d-93d987f42acf","walk_strip":"53d2c918-481c-4a95-9ca2-a1dcecbfe495","pose_strip":"8501148b-ab21-46ea-9a22-04706b1fb676"},"grey_tabby_white":{"base":"3fa0f920-e2b4-4996-ac3d-a00203c251ad","walk_strip":"76cd8047-ac7b-4937-8a88-25ee2185c699","pose_strip":"d1109f52-79e9-4a7b-a4eb-c3b9b8fc2a15"}},"default_coat":"grey_tabby","hand_style":"palm"},"dog":{"base":"d3011299-d76c-4b11-8937-f2d7d143ddfe","walk_strip":"d9e8edae-e50d-4021-bb0e-0f95579b9783","pose_strip":"639f9c9e-d4cf-4ec7-b306-a4c2e8937a00","walk_mode":"walk","scenes":["home","park","forest","beach"],"hand_style":"palm"},"unicorn":{"base":"a3eec235-e54c-4756-a603-d1167663a1ee","walk_strip":"9ace16ed-0d12-44ec-91ea-62fbadd0c083","pose_strip":"1b054f28-9ea9-41ca-a404-93d4f20cacef","walk_mode":"walk","scenes":["home","meadow","sky","forest"],"hand_style":"palm"},"dragon":{"base":"cc5585b4-4631-46ff-bb22-ae9d54711872","walk_strip":"95c4b785-abe7-4444-961d-c9b7b9644bfe","pose_strip":"9a62cdfd-9571-40b4-9ec1-c8aa585d14e8","walk_mode":"walk","scenes":["home","desert","canyon","garden"],"hand_style":"palm"},"bird":{"base":"c41b5a6f-eb06-4b78-8f9d-323b783bb879","walk_strip":"0ed54064-510e-43b4-99a4-ea4949d270d7","pose_strip":"bfbf5f4c-0f53-4e92-8589-ed8bc1620f8f","walk_mode":"fly","scenes":["home","sky","forest","park"],"hand_style":"finger"}},"pose_strip_order":["sit","sleep","happy","petted"],"walk_strip_order":["walk_0","walk_1","walk_2","walk_3"],"scenes":{"home":"90decc12-9030-4b39-9c56-efa741412705","park":"dc7a792b-da94-47d0-a69d-5e32dffa6110","forest":"f5a2b7ee-b3eb-4bc2-83eb-8367ab884180","garden":"7f168c49-b850-4cfa-98de-c0390e8addbb","city":"e84ee874-cd39-486c-9e2d-2be6cd661ab9","sky":"44dba042-b38f-4de1-aca4-4b49c45904da","meadow":"dda557cd-b2fa-4a55-bcb1-34282b3298a8","beach":"304d0f9a-e769-4407-823f-f24e5bb90629","desert":"02c85597-c046-418b-87a4-9fd2c5426a06","canyon":"eae885a8-a64a-4c49-9f10-55885824e34c"},"items_strip":{"task":"79ef2922-1a9f-4b91-8ad4-bf1f7ea03c94","order":["ball","yarn","bed","feather_wand"]},"ui_icons_strip":{"task":"348c5bc4-df50-4aa4-9e7f-32ff2ae3412d","order":["pet","play","explore","sleep"]},"raw_path_pattern":{"pet_base":"assets/raw/pets/{pet}/base.png","walk_strip":"assets/raw/pets/{pet}/walk_strip.png","pose_strip":"assets/raw/pets/{pet}/pose_strip.png","scene":"assets/raw/scenes/{scene}.jpg","items_strip":"assets/raw/items/items_strip.png","ui_icons_strip":"assets/raw/ui/icons_strip.png","cat_coat":"assets/raw/pets/cat/{coat}/base.png | walk_strip.png | pose_strip.png","hand":"assets/raw/hand/{style}/{tone}_strip.png"},"hand":{"strip_order":["hover","rest","stroke","lift"],"styles":{"palm":{"fair":"fdf99539-c4d8-41a5-aa59-00ed494e61ae","light":"a80f8383-f121-4158-98d1-1de34153892b","medium":"8f22456e-b94b-4eb3-93fe-cade5daa0f97","medium_dark":"0b4c201a-567a-4731-8890-3405ebef5a84","deep":"08f0b259-c8ef-4200-a180-aff55d004338"},"finger":{"fair":"f7b9139d-63c7-4b7c-b99a-8595728ad904","light":"5658ca0e-bad9-44d1-89a2-fba6c9017b50","medium":"c6c7cb98-a530-41fb-8bc6-3143ff2c9f20","medium_dark":"b904dd8c-b55c-40d2-9cdc-de512b8852da","deep":"a4cdbaee-9b82-4cd8-b672-7c42de640694"}},"default_tone":"medium"}}

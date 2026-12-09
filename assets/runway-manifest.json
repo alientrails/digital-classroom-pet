@@ -1,0 +1,161 @@
+{
+  "pets": {
+    "cat": {
+      "walk_mode": "walk",
+      "scenes": [
+        "home",
+        "garden",
+        "city",
+        "park"
+      ],
+      "coats": {
+        "orange": {
+          "base": "e2e7b9dc-66ab-4fff-8ac5-6c6bcc6051f1",
+          "walk_strip": "7c20a8f6-c6ac-4b83-8441-c3faaea8c2cd",
+          "pose_strip": "c3acf70e-8657-4eac-a6df-7eb998f173b3"
+        },
+        "grey_tabby": {
+          "base": "d35794e0-ccbd-4b95-8e4d-93d987f42acf",
+          "walk_strip": "53d2c918-481c-4a95-9ca2-a1dcecbfe495",
+          "pose_strip": "8501148b-ab21-46ea-9a22-04706b1fb676"
+        },
+        "grey_tabby_white": {
+          "base": "3fa0f920-e2b4-4996-ac3d-a00203c251ad",
+          "walk_strip": "76cd8047-ac7b-4937-8a88-25ee2185c699",
+          "pose_strip": "d1109f52-79e9-4a7b-a4eb-c3b9b8fc2a15"
+        }
+      },
+      "default_coat": "grey_tabby",
+      "hand_style": "palm"
+    },
+    "dog": {
+      "base": "d3011299-d76c-4b11-8937-f2d7d143ddfe",
+      "walk_strip": "d9e8edae-e50d-4021-bb0e-0f95579b9783",
+      "pose_strip": "639f9c9e-d4cf-4ec7-b306-a4c2e8937a00",
+      "walk_mode": "walk",
+      "scenes": [
+        "home",
+        "park",
+        "forest",
+        "beach"
+      ],
+      "hand_style": "palm"
+    },
+    "unicorn": {
+      "base": "a3eec235-e54c-4756-a603-d1167663a1ee",
+      "walk_strip": "9ace16ed-0d12-44ec-91ea-62fbadd0c083",
+      "pose_strip": "1b054f28-9ea9-41ca-a404-93d4f20cacef",
+      "walk_mode": "walk",
+      "scenes": [
+        "home",
+        "meadow",
+        "sky",
+        "forest"
+      ],
+      "hand_style": "palm"
+    },
+    "dragon": {
+      "base": "cc5585b4-4631-46ff-bb22-ae9d54711872",
+      "walk_strip": "95c4b785-abe7-4444-961d-c9b7b9644bfe",
+      "pose_strip": "9a62cdfd-9571-40b4-9ec1-c8aa585d14e8",
+      "walk_mode": "walk",
+      "scenes": [
+        "home",
+        "desert",
+        "canyon",
+        "garden"
+      ],
+      "hand_style": "palm"
+    },
+    "bird": {
+      "base": "c41b5a6f-eb06-4b78-8f9d-323b783bb879",
+      "walk_strip": "0ed54064-510e-43b4-99a4-ea4949d270d7",
+      "pose_strip": "bfbf5f4c-0f53-4e92-8589-ed8bc1620f8f",
+      "walk_mode": "fly",
+      "scenes": [
+        "home",
+        "sky",
+        "forest",
+        "park"
+      ],
+      "hand_style": "finger"
+    }
+  },
+  "pose_strip_order": [
+    "sit",
+    "sleep",
+    "happy",
+    "petted"
+  ],
+  "walk_strip_order": [
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+  ],
+  "scenes": {
+    "home": "90decc12-9030-4b39-9c56-efa741412705",
+    "park": "dc7a792b-da94-47d0-a69d-5e32dffa6110",
+    "forest": "f5a2b7ee-b3eb-4bc2-83eb-8367ab884180",
+    "garden": "7f168c49-b850-4cfa-98de-c0390e8addbb",
+    "city": "e84ee874-cd39-486c-9e2d-2be6cd661ab9",
+    "sky": "44dba042-b38f-4de1-aca4-4b49c45904da",
+    "meadow": "dda557cd-b2fa-4a55-bcb1-34282b3298a8",
+    "beach": "304d0f9a-e769-4407-823f-f24e5bb90629",
+    "desert": "02c85597-c046-418b-87a4-9fd2c5426a06",
+    "canyon": "eae885a8-a64a-4c49-9f10-55885824e34c"
+  },
+  "items_strip": {
+    "task": "79ef2922-1a9f-4b91-8ad4-bf1f7ea03c94",
+    "order": [
+      "ball",
+      "yarn",
+      "bed",
+      "feather_wand"
+    ]
+  },
+  "ui_icons_strip": {
+    "task": "348c5bc4-df50-4aa4-9e7f-32ff2ae3412d",
+    "order": [
+      "pet",
+      "play",
+      "explore",
+      "sleep"
+    ]
+  },
+  "raw_path_pattern": {
+    "pet_base": "assets/raw/pets/{pet}/base.png",
+    "walk_strip": "assets/raw/pets/{pet}/walk_strip.png",
+    "pose_strip": "assets/raw/pets/{pet}/pose_strip.png",
+    "scene": "assets/raw/scenes/{scene}.jpg",
+    "items_strip": "assets/raw/items/items_strip.png",
+    "ui_icons_strip": "assets/raw/ui/icons_strip.png",
+    "cat_coat": "assets/raw/pets/cat/{coat}/base.png | walk_strip.png | pose_strip.png",
+    "hand": "assets/raw/hand/{style}/{tone}_strip.png"
+  },
+  "hand": {
+    "strip_order": [
+      "hover",
+      "rest",
+      "stroke",
+      "lift"
+    ],
+    "styles": {
+      "palm": {
+        "fair": "fdf99539-c4d8-41a5-aa59-00ed494e61ae",
+        "light": "a80f8383-f121-4158-98d1-1de34153892b",
+        "medium": "8f22456e-b94b-4eb3-93fe-cade5daa0f97",
+        "medium_dark": "0b4c201a-567a-4731-8890-3405ebef5a84",
+        "deep": "08f0b259-c8ef-4200-a180-aff55d004338"
+      },
+      "finger": {
+        "fair": "f7b9139d-63c7-4b7c-b99a-8595728ad904",
+        "light": "5658ca0e-bad9-44d1-89a2-fba6c9017b50",
+        "medium": "c6c7cb98-a530-41fb-8bc6-3143ff2c9f20",
+        "medium_dark": "b904dd8c-b55c-40d2-9cdc-de512b8852da",
+        "deep": "a4cdbaee-9b82-4cd8-b672-7c42de640694"
+      }
+    },
+    "default_tone": "medium"
+  }
+}
