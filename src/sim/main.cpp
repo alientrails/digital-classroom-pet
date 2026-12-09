@@ -251,7 +251,7 @@ int main() {
       run(400); tap(400, 450); run(1400);
       shot(("pet_" + id + "_" + std::to_string(s) + "_" + art.pets[p].scenes[s]).c_str());
       if (s == 0) {
-        menu(0); run(3000);
+        menu(0); run(2000);            // mid-stroke (the bird has had time to land)
         shot(("pet_" + id + "_petting").c_str());
         run(6000);
         press(); run(4000); shot(("pet_" + id + "_asleep").c_str()); press(); run(2500);

@@ -474,7 +474,7 @@ static void tick_petting(uint32_t now) {
   uint32_t t = now - actSince;
   const Coat &c = pet().coats[coat];
   int left = lroundf(petX - camX) - SPRITE / 2, top = ground() - FEET_Y;
-  int handX = left + c.pettedX - art.touch.x, handY = top + c.pettedTop + 16 - art.touch.y;
+  int handX = left + c.pettedX - art.touch.x, handY = top + c.pettedTop + 28 - art.touch.y;
 
   if (t < HAND_END) {
     HandFrame f = HOVER;

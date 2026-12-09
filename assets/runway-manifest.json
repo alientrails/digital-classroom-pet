@@ -12,17 +12,17 @@
         "orange": {
           "base": "e2e7b9dc-66ab-4fff-8ac5-6c6bcc6051f1",
           "walk_strip": "7c20a8f6-c6ac-4b83-8441-c3faaea8c2cd",
-          "pose_strip": "c3acf70e-8657-4eac-a6df-7eb998f173b3"
+          "pose_strip": "26710609-8ddc-411b-a31d-8677566e06bf"
         },
         "grey_tabby": {
           "base": "d35794e0-ccbd-4b95-8e4d-93d987f42acf",
           "walk_strip": "53d2c918-481c-4a95-9ca2-a1dcecbfe495",
-          "pose_strip": "8501148b-ab21-46ea-9a22-04706b1fb676"
+          "pose_strip": "0eba6b45-aab7-4127-a97a-e399784b608b"
         },
         "grey_tabby_white": {
           "base": "3fa0f920-e2b4-4996-ac3d-a00203c251ad",
           "walk_strip": "76cd8047-ac7b-4937-8a88-25ee2185c699",
-          "pose_strip": "d1109f52-79e9-4a7b-a4eb-c3b9b8fc2a15"
+          "pose_strip": "9b3776ec-9eb2-49d0-b3cb-680603710246"
         }
       },
       "default_coat": "grey_tabby",
@@ -31,7 +31,7 @@
     "dog": {
       "base": "d3011299-d76c-4b11-8937-f2d7d143ddfe",
       "walk_strip": "d9e8edae-e50d-4021-bb0e-0f95579b9783",
-      "pose_strip": "639f9c9e-d4cf-4ec7-b306-a4c2e8937a00",
+      "pose_strip": "83c80b00-24c4-46eb-abe3-88a1f8253438",
       "walk_mode": "walk",
       "scenes": [
         "home",
@@ -43,8 +43,8 @@
     },
     "unicorn": {
       "base": "a3eec235-e54c-4756-a603-d1167663a1ee",
-      "walk_strip": "9ace16ed-0d12-44ec-91ea-62fbadd0c083",
-      "pose_strip": "1b054f28-9ea9-41ca-a404-93d4f20cacef",
+      "walk_strip": "288a3008-b9c8-445c-a9ff-5737419d4e36",
+      "pose_strip": "7528fffb-0e20-4fe1-985e-d1f9dd52bedf",
       "walk_mode": "walk",
       "scenes": [
         "home",
@@ -57,7 +57,7 @@
     "dragon": {
       "base": "cc5585b4-4631-46ff-bb22-ae9d54711872",
       "walk_strip": "95c4b785-abe7-4444-961d-c9b7b9644bfe",
-      "pose_strip": "9a62cdfd-9571-40b4-9ec1-c8aa585d14e8",
+      "pose_strip": "ffb7f289-c618-47aa-8af0-a2a1414bb783",
       "walk_mode": "walk",
       "scenes": [
         "home",
@@ -70,7 +70,7 @@
     "bird": {
       "base": "c41b5a6f-eb06-4b78-8f9d-323b783bb879",
       "walk_strip": "0ed54064-510e-43b4-99a4-ea4949d270d7",
-      "pose_strip": "bfbf5f4c-0f53-4e92-8589-ed8bc1620f8f",
+      "pose_strip": "02c5ad22-8cb3-4e9c-845e-16ec3ca73f30",
       "walk_mode": "fly",
       "scenes": [
         "home",
@@ -144,14 +144,14 @@
       "palm": {
         "fair": "fdf99539-c4d8-41a5-aa59-00ed494e61ae",
         "light": "a80f8383-f121-4158-98d1-1de34153892b",
-        "medium": "8f22456e-b94b-4eb3-93fe-cade5daa0f97",
+        "medium": "babe3b46-687d-45ee-88b7-cc8b80dd617b",
         "medium_dark": "0b4c201a-567a-4731-8890-3405ebef5a84",
         "deep": "08f0b259-c8ef-4200-a180-aff55d004338"
       },
       "finger": {
         "fair": "f7b9139d-63c7-4b7c-b99a-8595728ad904",
         "light": "5658ca0e-bad9-44d1-89a2-fba6c9017b50",
-        "medium": "c6c7cb98-a530-41fb-8bc6-3143ff2c9f20",
+        "medium": "8732cac4-e3b0-4795-9050-baf3428486b5",
         "medium_dark": "b904dd8c-b55c-40d2-9cdc-de512b8852da",
         "deep": "a4cdbaee-9b82-4cd8-b672-7c42de640694"
       }

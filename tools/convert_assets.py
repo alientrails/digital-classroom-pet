@@ -36,11 +36,6 @@ DEFAULT_GROUND_Y = 336
 GROUND_Y = {"home": 400, "park": 392, "forest": 396, "garden": 396, "city": 420,
             "sky": 380, "meadow": 390, "beach": 392, "desert": 382, "canyon": 382}
 
-# These pets' "petted" drawings have a light-skinned hand painted in, which
-# would clash with the chosen hand tone. Until they are re-rolled, the sitting
-# pose stands in. Delete a pet from this set once its new pose strip is saved.
-PETTED_HAS_HAND = {"cat", "dog", "unicorn", "dragon", "bird"}
-
 TOY = {"cat": "yarn", "bird": "feather_wand"}   # everyone else gets the ball
 
 
@@ -106,8 +101,6 @@ def convert_pet(pid, raw, out, manifest):
     """One pet (or one cat coat). Returns where a petting hand should land."""
     walk = dict(zip(manifest["walk_strip_order"], union_crop(split(raw / "walk_strip.png"))))
     pose = dict(zip(manifest["pose_strip_order"], map(trim, split(raw / "pose_strip.png"))))
-    if pid in PETTED_HAS_HAND:
-        pose["petted"] = pose["sit"]
     frames = {**walk, **pose}
 
     # One scale for every frame, so the pet never changes size.

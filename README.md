@@ -23,7 +23,7 @@ A press counts when the knob is let go, because until then it could become a 3-s
 
 | | |
 |---|---|
-| Art downloaded and checked | Done; see [re-rolls](#art-to-re-roll) |
+| Art downloaded and checked | Done; 10 strips re-rolled, so the manifest has newer task IDs than `BUILD_BRIEF.md` |
 | Converter, firmware, bring-up sketch | Written, and they compile |
 | App behaviour | Tested in the simulator |
 | **Anything on the real board** | **Not tested yet: the board arrives Thu Dec 10** |
@@ -99,18 +99,6 @@ pio run -e sim && .pio/build/sim/program
 - **No speaker or buzzer** on Elecrow's schematic, so there is no sounds setting.
 - Elecrow's repo now uses LVGL 9.1. This project stays on 8.3.11 as the brief asks; its other
   library versions match Elecrow's.
-
-## Art to re-roll
-
-Every strip has four separate frames and a transparent background. These need another try:
-
-| Priority | Art | Problem | For now |
-|---|---|---|---|
-| **Must** | `pose_strip`, frame 4 (petted): all 3 cat coats, dog, unicorn, dragon, bird | A light-skinned hand is painted in, so it clashes with the chosen tone. The dragon's is also cut off | The sitting pose stands in |
-| **Should** | `medium` hand, palm and finger | Same brightness as `medium_dark` (155 vs 156) | Used as is |
-| Could | Unicorn `walk_strip` | Frames 2-4 are nearly the same, so the legs barely move | Used as is |
-
-After replacing a pose strip, remove that pet from `PETTED_HAS_HAND` in `tools/convert_assets.py` and run it.
 
 ## Differences from the brief
 

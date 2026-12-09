@@ -17,20 +17,20 @@
     {
      "id": "grey_tabby",
      "name": "Grey tabby",
-     "petted_top": 7,
-     "petted_x": 129
+     "petted_top": 16,
+     "petted_x": 139
     },
     {
      "id": "grey_tabby_white",
      "name": "Grey tabby white",
-     "petted_top": 7,
-     "petted_x": 129
+     "petted_top": 16,
+     "petted_x": 139
     },
     {
      "id": "orange",
      "name": "Orange",
-     "petted_top": 7,
-     "petted_x": 129
+     "petted_top": 14,
+     "petted_x": 138
     }
    ]
   },
@@ -48,8 +48,8 @@
    "hand_style": "palm",
    "toy": "ball",
    "coats": [],
-   "petted_top": 17,
-   "petted_x": 134
+   "petted_top": 30,
+   "petted_x": 138
   },
   {
    "id": "unicorn",
@@ -65,8 +65,8 @@
    "hand_style": "palm",
    "toy": "ball",
    "coats": [],
-   "petted_top": 30,
-   "petted_x": 142
+   "petted_top": 11,
+   "petted_x": 139
   },
   {
    "id": "dragon",
@@ -99,8 +99,8 @@
    "hand_style": "finger",
    "toy": "feather_wand",
    "coats": [],
-   "petted_top": 19,
-   "petted_x": 124
+   "petted_top": 30,
+   "petted_x": 122
   }
  ],
  "scenes": {
