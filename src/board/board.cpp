@@ -7,10 +7,10 @@
 #include <Wire.h>
 
 // ---- Check these two with the bring-up sketch. Elecrow's own examples disagree on both.
-static const bool SWAP_RED_BLUE = false;   // true if the bring-up bars are not red, green, blue
+static const bool SWAP_RED_BLUE = true;    // true if the bring-up bars are not red, green, blue
 static const int TOUCH_Y_OFFSET = 0;       // Elecrow's factory demo uses -20
 
-static const int I2C_SDA = 38, I2C_SCL = 39, BACKLIGHT = 6, ENC_A = 42, ENC_B = 4;
+static const int I2C_SDA = 38, I2C_SCL = 39, BACKLIGHT = 6, ENC_A = 4, ENC_B = 42;   // A/B this way round: clockwise = +1
 static const int TOUCH_ADDR = 0x15;
 
 static PCF8574 expander(0x21);             // chip that adds extra pins (P0-P7)
@@ -64,7 +64,7 @@ static void input_task(void *) {
     if (k == KnobEvent::Press) send(Input::Press);
     if (k == KnobEvent::Hold) send(Input::Hold);
 
-    int steps = quarterSteps / 4;              // four quarter steps per click of the knob
+    int steps = quarterSteps / 2;              // two quarter steps per click of the knob
     for (; stepsSent < steps; stepsSent++) send(Input::Turn, 1);
     for (; stepsSent > steps; stepsSent--) send(Input::Turn, -1);
 
@@ -106,7 +106,7 @@ void board_begin() {
   gfx->begin();
   bus->beginWrite();                           // colour order, as in Elecrow's code
   bus->writeCommand(0x36);
-  bus->write(0x08);
+  bus->write(SWAP_RED_BLUE ? 0x00 : 0x08);     // the screen swaps the colours itself
   bus->endWrite();
   gfx->fillScreen(0);
   touchFound = touch.begin(&Wire, TOUCH_ADDR);
@@ -124,11 +124,6 @@ void board_begin() {
 void board_backlight(int percent) { ledcWrite(BACKLIGHT, percent * 255 / 100); }
 
 void board_draw(int x, int y, int w, int h, uint16_t *pixels) {
-  if (SWAP_RED_BLUE)
-    for (int i = 0; i < w * h; i++) {
-      uint16_t c = pixels[i];
-      pixels[i] = (c & 0x07E0) | (c << 11) | (c >> 11);
-    }
   gfx->draw16bitRGBBitmap(x, y, pixels, w, h);
 }
 
