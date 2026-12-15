@@ -36,11 +36,12 @@ void loop() {
   while (board_event(e)) {
     switch (e.kind) {
       case Input::Press:
+        if (e.x > 0) break;                  // only a quick press fades
         Serial.println("knob press: fading");
         for (int p = 80; p >= 0; p--) { board_backlight(p); delay(15); }
         for (int p = 0; p <= 80; p++) { board_backlight(p); delay(15); }
         break;
-      case Input::Hold: Serial.println("knob held 3 s"); break;
+      case Input::Count: Serial.printf("knob held %d s\n", e.x); break;
       case Input::Turn:
         Serial.printf("knob turn %+d\n", e.x);
         draw_square(0);

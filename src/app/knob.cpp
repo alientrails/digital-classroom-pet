@@ -8,17 +8,16 @@ KnobEvent Knob::sample(bool down, uint32_t now) {
     stable = raw;
     if (stable) {
       downAt = now;
-      holdSent = false;
-    } else if (!holdSent && (!pressedBefore || now - lastPress >= REPEAT_MS)) {
-      // A press counts on release, because until then it might become a hold.
+      held = 0;
+    } else if (held > 0 || !pressedBefore || now - lastPress >= REPEAT_MS) {
       pressedBefore = true;
       lastPress = now;
       return KnobEvent::Press;
     }
   }
-  if (stable && !holdSent && now - downAt >= HOLD_MS) {
-    holdSent = true;
-    return KnobEvent::Hold;
+  if (stable && now - downAt >= (uint32_t)(held + 1) * 1000) {
+    held++;
+    return KnobEvent::Count;
   }
   return KnobEvent::None;
 }

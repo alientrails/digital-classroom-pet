@@ -7,7 +7,9 @@
 //   mode  which screen the person sees (pet, ring menu, picker, settings, asleep)
 //   act   what the pet is doing while awake
 //
-// One rule covers the knob everywhere: PRESS = sleep or wake. TURN = choose. TAP = do it.
+// The knob works the same everywhere:
+//   TURN   choose              PRESS  do it (like tapping the screen), or wake the pet
+//   HOLD   3 seconds then let go = sleep; 10 seconds = settings
 #include "app.h"
 #include "assets.h"
 #include "hal.h"
@@ -18,6 +20,9 @@
 static const int SCREEN = 480, WORLD = 1920, SPRITE = 192, FEET_Y = 184;
 static const float PET_LEFT = 200, PET_RIGHT = 280;   // pet stays between these screen columns
 static const uint32_t AWAKE_FRAME_MS = 33, ASLEEP_FRAME_MS = 500;
+static const int SLEEP_HOLD_S = 3, SETTINGS_HOLD_S = 10;  // seconds holding the knob
+// Each second of a hold: the number is written, stays, then is wiped before the next one.
+static const uint32_t WRITE_MS = 450, WIPE_AT_MS = 750, WIPE_MS = 200;
 static const uint32_t SLEEP_FADE_MS = 1500, MENU_MS = 6000, SETTINGS_MS = 60000;
 static const uint32_t BREATH_MS = 3000, Z_EVERY_MS = 8000, Z_FLOAT_MS = 3000;
 static const uint32_t WALK_FRAME_MS = 166;            // 6 pictures per second
@@ -49,11 +54,14 @@ static enum { STAY, WANT, LOADING, FADING } trip;
 static uint32_t nextTrip;
 static int choosing, choosingCoat;                    // in the pickers
 static int settingsRow;
+static int count;                                     // seconds the knob has been held, 0 = not held
+static uint32_t countAt;                              // when that number last changed
 static bool resetArmed, reloadPet, reloadHand;
 
 // ---------------------------------------------------------------- what is drawn
 static lv_obj_t *uiBg, *uiToy, *uiPet, *uiHand, *uiHeart[3], *uiZ, *uiRing, *uiIcon[4];
 static lv_obj_t *uiPanel, *uiPortrait, *uiTitle, *uiValue, *uiHint;
+static lv_obj_t *uiNumber, *uiNumberHint;             // shown while the knob is held
 static const int ICON_X[] = {240, 390, 240, 90}, ICON_Y[] = {90, 240, 390, 240};
 
 static const Pet &pet() { return art.pets[petIndex]; }
@@ -223,7 +231,7 @@ static void draw_picker() {
 static void open_picker(uint32_t now) {
   set_mode(Mode::Picker, now);
   choosing = petIndex;
-  lv_label_set_text(uiHint, "Turn to look\nTap to choose");
+  lv_label_set_text(uiHint, "Turn to look\nTap or press to choose");
   draw_picker();
 }
 
@@ -259,7 +267,7 @@ static void draw_settings() {
   for (char *c = v; *c; c++) if (*c == '_') *c = ' ';
   lv_label_set_text(uiTitle, TITLE[settingsRow]);
   lv_label_set_text(uiValue, v);
-  lv_label_set_text(uiHint, "Turn for more\nTap to change");
+  lv_label_set_text(uiHint, "Turn for more\nTap or press to change");
   show(uiPortrait, false);
   show(uiValue, true);
   show(uiPanel, true);
@@ -398,17 +406,50 @@ static void on_tap(int x, int y, uint32_t now) {
   }
 }
 
+// Show how long the knob has been held, so the person knows when to let go.
+static void draw_count(uint32_t now) {
+  show(uiNumber, count > 0);
+  show(uiNumberHint, count > 0);
+  if (!count) return;
+  uint32_t t = now - countAt;
+  float wiped = t > WIPE_AT_MS ? clampf((t - WIPE_AT_MS) / (float)WIPE_MS, 0, 1) : 0;
+  lv_img_set_src(uiNumber, number_frame(count, clampf(t / (float)WRITE_MS, 0, 1), wiped));
+  lv_label_set_text_static(uiNumberHint, count < SLEEP_HOLD_S      ? "Keep holding to sleep"
+                                         : count < SETTINGS_HOLD_S ? "Let go to sleep"
+                                                                   : "Settings");
+}
+
+// The knob has been held all the way: once the last number is written, open Settings.
+static void end_hold(uint32_t now) {
+  count = 0;
+  draw_count(now);
+  if (mode == Mode::Awake || mode == Mode::Menu) open_settings(now);
+}
+
+static void on_count(int seconds, uint32_t now) {
+  if (mode == Mode::Asleep || seconds > SETTINGS_HOLD_S) return;
+  count = seconds;
+  countAt = now;
+  draw_count(now);
+}
+
+// The knob was let go.
+static void on_press(int seconds, uint32_t now) {
+  bool holding = count > 0;
+  count = 0;
+  draw_count(now);
+  if (mode == Mode::Asleep) wake_up(now);
+  else if (seconds >= SETTINGS_HOLD_S) { if (holding) end_hold(now); }   // else already ended
+  else if (seconds >= SLEEP_HOLD_S) go_to_sleep(now);
+  else if (mode == Mode::Awake) open_menu(now);
+  else on_tap(SCREEN / 2, SCREEN / 2, now);             // same as tapping the middle
+}
+
 void app_input(Input in, int x, int y, uint32_t now) {
   lastUse = now;
   switch (in) {
-    case Input::Press:
-      if (mode == Mode::Asleep) wake_up(now);
-      else go_to_sleep(now);
-      break;
-    case Input::Hold:
-      if (mode == Mode::Asleep) wake_up(now);
-      else if (mode == Mode::Awake || mode == Mode::Menu) open_settings(now);
-      break;
+    case Input::Press: on_press(x, now); break;
+    case Input::Count: on_count(x, now); break;
     case Input::Turn: on_turn(x, now); break;
     case Input::Tap: on_tap(x, y, now); break;
   }
@@ -585,6 +626,8 @@ void app_tick(uint32_t now) {
   float dt = (now - lastTick) / 1000.0f;
   lastTick = now;
   move_light(dt);
+  if (count == SETTINGS_HOLD_S && now - countAt > WIPE_AT_MS) end_hold(now);
+  draw_count(now);
   if (dt > 0.1f) dt = 0.1f;            // after a pause, do not let the pet leap
 
   switch (mode) {
@@ -670,7 +713,20 @@ static void build_screen() {
   uiValue = new_label(uiPanel, &lv_font_montserrat_36, 0);
   uiHint = new_label(uiPanel, &lv_font_montserrat_20, 170);
 
+  uiNumber = new_image(s, nullptr);                     // on top of everything
+  lv_obj_align(uiNumber, LV_ALIGN_CENTER, 0, -85);   // above the pet's face
+  uiNumberHint = new_label(s, &lv_font_montserrat_20, 130);
+  lv_obj_set_style_bg_color(uiNumberHint, lv_color_hex(0xFFF4DE), 0);
+  lv_obj_set_style_bg_opa(uiNumberHint, LV_OPA_COVER, 0);
+  lv_obj_set_style_text_color(uiNumberHint, lv_color_hex(0x5A3A2E), 0);
+  lv_obj_set_style_radius(uiNumberHint, LV_RADIUS_CIRCLE, 0);
+  lv_obj_set_style_pad_hor(uiNumberHint, 18, 0);
+  lv_obj_set_style_pad_ver(uiNumberHint, 8, 0);
+  count = 0;
+
   hide_overlays();
+  show(uiNumber, false);
+  show(uiNumberHint, false);
   show(uiZ, false);
 }
 

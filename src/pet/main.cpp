@@ -78,8 +78,8 @@ void loop() {
     frames++;
   }
   if (now - lastLog >= 10000) {   // for the "20 fps" and "no memory leak" checks
-    Serial.printf("fps %.1f  free PSRAM %u  scenes visited %d\n", frames * 1000.0f / (now - lastLog),
-                  (unsigned)ESP.getFreePsram(), app_status().scenesVisited);
+    Serial.printf("fps %.1f  free PSRAM %u (lowest %u)  scenes visited %d\n", frames * 1000.0f / (now - lastLog),
+                  (unsigned)ESP.getFreePsram(), (unsigned)ESP.getMinFreePsram(), app_status().scenesVisited);
     lastLog = now;
     frames = 0;
   }

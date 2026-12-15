@@ -4,7 +4,7 @@
 #include "../app/app.h"   // for the Input names
 #include <stdint.h>
 
-struct BoardEvent { Input kind; int x, y; };   // Turn: x = +1 or -1. Tap: x,y on screen
+struct BoardEvent { Input kind; int x, y; };   // see app.h for what x and y mean
 
 void board_begin();                            // screen (dark), touch and knob
 void board_backlight(int percent);

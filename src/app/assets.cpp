@@ -3,6 +3,7 @@
 #include <ArduinoJson.h>
 #include <atomic>
 #include <map>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -76,6 +77,65 @@ static bool load_png(lv_img_dsc_t &img, const std::string &name, int w, int h) {
   return ok;
 }
 
+// ------------------------------------------------------- numbers, marker-pen style
+
+static const int NUMBERS = 10, NUMBER_H = 180, NUMBER_MAX_W = 200;
+// Only inked dots are kept, because storing the empty space too would use up the PSRAM
+// that the pet picker needs.
+struct Ink { uint16_t place, color; uint8_t alpha, order; };   // order: 0 = inked first
+static struct { int w; size_t count; Ink *ink; } number[NUMBERS];
+static lv_img_dsc_t numberImg;
+
+// The file is twice as wide as the number: the right half holds the writing order.
+static bool load_number(int i) {
+  size_t size;
+  uint8_t *file = read_file("numbers/" + std::to_string(i + 1) + ".png", size);
+  uint8_t *rgba = nullptr;
+  unsigned w = 0, h = 0;
+  bool ok = file && lodepng_decode32(&rgba, &w, &h, file, size) == 0 && h == NUMBER_H && w / 2 <= NUMBER_MAX_W;
+  if (ok) {
+    w /= 2;
+    number[i].w = w;
+    auto at = [&](unsigned p) { return rgba + (p / w * w * 2 + p % w) * 4; };
+    size_t count = 0;
+    for (unsigned p = 0; p < w * h; p++) count += at(p)[3] > 0;
+    Ink *ink = number[i].ink = (Ink *)malloc(count * sizeof(Ink));
+    number[i].count = count;
+    ok = ink;
+    for (unsigned p = 0; ok && p < w * h; p++) {
+      const uint8_t *in = at(p);
+      if (in[3]) *ink++ = {(uint16_t)p, lv_color_make(in[0], in[1], in[2]).full, in[3], in[w * 4]};
+    }
+  }
+  if (!ok) printf("bad number: %d\n", i + 1);
+  lv_mem_free(rgba);
+  free(file);
+  return ok;
+}
+
+const lv_img_dsc_t *number_frame(int n, float written, float wiped) {
+  reserve(numberImg, NUMBER_MAX_W, NUMBER_H, LV_IMG_CF_TRUE_COLOR_ALPHA, 3);
+  const auto &num = number[n - 1];
+  numberImg.header.w = num.w;
+  uint8_t *out = (uint8_t *)numberImg.data;
+  memset(out, 0, num.w * NUMBER_H * 3);
+  const int SOFT = 24;                                     // width of the smeary edge of the wipe
+  int edge[NUMBER_H];                                      // the eraser sweeps right along a wobbly edge
+  for (int y = 0; y < NUMBER_H; y++)
+    edge[y] = wiped * (num.w + SOFT + 20) - 10 + 10 * sinf(y * 0.07f) - SOFT;
+  for (size_t i = 0; i < num.count; i++) {
+    const Ink &d = num.ink[i];
+    if (d.order > written * 255) continue;
+    int past = wiped > 0 ? d.place % num.w - edge[d.place / num.w] : SOFT;   // 0 or less = wiped off
+    if (past <= 0) continue;
+    uint8_t *o = out + d.place * 3;
+    o[0] = d.color & 0xFF;
+    o[1] = d.color >> 8;
+    o[2] = past >= SOFT ? d.alpha : d.alpha * past / SOFT;
+  }
+  return &numberImg;
+}
+
 static std::string pet_dir(int pet, int coat) {
   const Pet &p = art.pets[pet];
   return "pets/" + p.id + "/" + (p.hasCoats ? p.coats[coat].id + "/" : "");
@@ -130,6 +190,7 @@ bool assets_begin() {
   bool ok = !art.pets.empty() && !art.tones.empty();
   for (int i = 0; i < 4; i++)
     ok &= load_png(art.icon[i], std::string("ui/") + ICON_NAME[i] + ".png", 72, 72);
+  for (int i = 0; i < NUMBERS; i++) ok &= load_number(i);
   return load_png(art.heart, "ui/heart.png", 40, 40) && ok;
 }
 
@@ -150,7 +211,17 @@ void load_hand(int pet, int tone) {
 }
 
 void load_portrait(int pet, int coat) {
-  load_png(art.portrait, pet_dir(pet, coat) + "portrait.png", 256, 256);
+  // Ready-made pixels, read straight into place. Unpacking a PNG this big needs more
+  // spare memory than is left.
+  lv_img_dsc_t &img = art.portrait;
+  reserve(img, 256, 256, LV_IMG_CF_TRUE_COLOR_ALPHA, 3);
+  std::string path = std::string(HAL_DATA_DIR) + "/" + pet_dir(pet, coat) + "portrait.bin";
+  FILE *f = fopen(path.c_str(), "rb");
+  if (!f || fread((void *)img.data, 1, img.data_size, f) != img.data_size) {
+    memset((void *)img.data, 0, img.data_size);   // a bad picture shows as nothing, not garbage
+    printf("bad picture: %s\n", path.c_str());
+  }
+  if (f) fclose(f);
 }
 
 // ---------------------------------------------------------------- backgrounds

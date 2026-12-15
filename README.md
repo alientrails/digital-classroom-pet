@@ -1,7 +1,7 @@
 # Digital classroom pet
 
 A gentle pet for a third-grade class, on an Elecrow CrowPanel 2.1" round touch screen with a knob.
-There is nothing to feed and no score. One press puts it to sleep, and only a person can wake it.
+There is nothing to feed and no score. Holding the knob puts it to sleep, and only a person can wake it.
 It never goes online.
 
 ![Simulator screenshots](docs/preview.png)
@@ -10,14 +10,17 @@ It never goes online.
 
 | Do this | What happens |
 |---|---|
-| **Press** the knob | The pet sleeps or wakes, from any screen |
 | **Turn** the knob | Opens the menu, then moves the highlight |
+| **Press** the knob | Opens the menu, then does the highlighted thing. Wakes a sleeping pet |
+| **Hold** the knob 3 seconds, then let go | The pet sleeps, from any screen |
+| **Hold** the knob 10 seconds | Settings, from the pet or its menu (turn for the next one, press or tap to change it) |
 | **Tap** an icon, or the middle | Does it: Pet, Play, Explore, Sleep |
 | **Tap** the pet | Opens the menu |
 | **Tap** the ground | The pet goes there |
-| **Hold** the knob 3 seconds | Settings (turn for the next one, tap to change it) |
 
-A press counts when the knob is let go, because until then it could become a 3-second hold.
+While the knob is held, the seconds are written on the screen in marker pen and wiped off again, with a
+message saying when to let go.
+Pushing hard on the glass also clicks the knob, so a press that comes with a tap is ignored.
 
 ## Status
 
@@ -47,7 +50,7 @@ Install [PlatformIO](https://platformio.org) and plug in the board.
    scene count. Awake should be 20 fps or more, and free PSRAM should not shrink.
 
 Still to prove on the board:
-- [ ] Sleeps within 2 s of a press, including while a pet's art is loading
+- [ ] Sleeps within 2 s of letting go, including while a pet's art is loading
 - [ ] 20 fps or better while walking
 - [ ] No flicker while a scene loads or a setting saves (reading flash can disturb this type of screen)
 - [ ] Free PSRAM unchanged after 100 scene changes
@@ -102,6 +105,8 @@ pio run -e sim && .pio/build/sim/program
 
 ## Differences from the brief
 
+- **Knob:** a press selects, a 3-second hold sleeps and a 10-second hold opens Settings. The brief's
+  one-press sleep went off by accident, because tapping the glass firmly clicks the knob.
 - **Ground line:** set per scene (y=380-420) instead of 336, which fell on walls and shop doors.
   Change `GROUND_Y` in the converter.
 - **Sounds:** left out; there is no speaker.

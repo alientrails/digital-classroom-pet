@@ -49,6 +49,8 @@ static void run(uint32_t ms) {
     lv_refr_now(nullptr);
   }
 }
+// Hold the knob for some whole seconds, then let go.
+static void hold(int s) { for (int i = 1; i <= s; i++) app_input(Input::Count, i, 0, now); app_input(Input::Press, s, 0, now); }
 static void press() { app_input(Input::Press, 0, 0, now); }
 static void turn(int n) { for (; n; n += n > 0 ? -1 : 1) app_input(Input::Turn, n > 0 ? 1 : -1, 0, now); }
 static void tap(int x, int y) { app_input(Input::Tap, x, y, now); }
@@ -87,7 +89,7 @@ static void fresh(int pet = 0) {
 
 static void test_sleep_from(const char *from, Mode expect) {
   check(is(expect), std::string("reached ") + from);
-  press();
+  hold(3);
   run(1900);
   check(is(Mode::Asleep) && backlight == 15, std::string("asleep and dim within 2 s from ") + from);
   press();
@@ -103,13 +105,13 @@ static size_t memory_used() {
 
 static void test_knob() {
   Knob k;
-  int presses = 0, holds = 0;
+  int presses = 0, counts = 0;
   uint32_t t = 0;
   auto feed = [&](bool down, uint32_t ms) {
     for (uint32_t e = t + ms; t < e; t += 10) {
       KnobEvent ev = k.sample(down, t);
       presses += ev == KnobEvent::Press;
-      holds += ev == KnobEvent::Hold;
+      counts += ev == KnobEvent::Count;
     }
   };
   feed(false, 100); feed(true, 30); feed(false, 200);
@@ -119,7 +121,7 @@ static void test_knob() {
   feed(true, 150); feed(false, 800);
   check(presses == 2, "knob: a later press counts");
   feed(true, 3500); feed(false, 500);
-  check(holds == 1 && presses == 2, "knob: a 3 s hold is a hold, not a press");
+  check(counts == 3 && presses == 3 && k.seconds() == 3, "knob: a 3.5 s hold counts 1, 2, 3");
 }
 
 int main() {
@@ -160,18 +162,40 @@ int main() {
   test_sleep_from("playing", Mode::Awake);
   menu(2); run(150);
   test_sleep_from("mid-travel fade", Mode::Awake);
-  app_input(Input::Hold, 0, 0, now); run(100); shot("08_settings");
+  hold(10); run(100); shot("08_settings");
   test_sleep_from("settings", Mode::Settings);
-  app_input(Input::Hold, 0, 0, now); tap(240, 240); run(100);
+  hold(10); tap(240, 240); run(100);
   test_sleep_from("picker", Mode::Picker);
-  app_input(Input::Hold, 0, 0, now); tap(240, 240); tap(240, 240); run(100);
+  hold(10); tap(240, 240); tap(240, 240); run(100);
   test_sleep_from("coat picker", Mode::CoatPicker);
   menu(3); run(1900);
   check(is(Mode::Asleep), "the menu's Sleep works");
 
+  puts("\n-- the knob alone");
+  fresh();
+  press(); check(is(Mode::Menu), "a press opens the menu");
+  press(); check(app_status().act == Act::Petting, "another press picks the highlighted Pet");
+  run(8000); hold(2);
+  check(!is(Mode::Asleep), "letting go after 2 s does not sleep");
+  fresh();
+  app_input(Input::Count, 2, 0, now); run(230); shot("14_writing_2");
+  run(500); shot("15_written_2"); run(120); shot("16_wiping_2"); run(140);
+  app_input(Input::Count, 3, 0, now); run(600); shot("17_written_3"); run(390);
+  app_input(Input::Press, 3, 0, now); run(1900); check(is(Mode::Asleep), "letting go after 3 s sleeps");
+  hold(3); check(is(Mode::Awake), "a hold while asleep wakes");
+  hold(9); check(is(Mode::Asleep), "letting go after 9 s sleeps");
+  press(); hold(10); check(is(Mode::Settings), "10 s opens settings, and letting go stays there");
+  fresh(); for (int i = 1; i <= 10; i++) { app_input(Input::Count, i, 0, now); run(400); if (i == 10) shot("18_hold_10"); run(560); }
+  check(is(Mode::Settings), "settings opens at 10 s while still holding");
+  app_input(Input::Press, 11, 0, now); check(is(Mode::Settings), "and stays when the knob is let go");
+  run(1500); float bright = app_status().light;
+  turn(3); press(); run(1000);
+  check(is(Mode::Settings) && app_status().light < bright, "a press changes a setting");
+  turn(5); press(); check(is(Mode::Awake), "a press on Done closes settings");
+
   puts("\n-- an hour asleep");
   fresh();
-  press(); run(3000); shot("09_asleep");
+  hold(3); run(3000); shot("09_asleep");
   auto before = saved;
   AppStatus a = app_status();
   for (int i = 0; i < 600; i++) { turn(i % 2 ? 1 : -3); tap(i % 480, 300); run(6000); }
@@ -226,7 +250,7 @@ int main() {
 
   puts("\n-- settings survive a reboot");
   fresh();
-  app_input(Input::Hold, 0, 0, now);
+  hold(10);
   turn(1); tap(240, 240);                 // coat
   turn(1); tap(240, 240); run(100);       // hand tone
   shot("12_settings_hand");
@@ -235,10 +259,10 @@ int main() {
   menu(0); run(1500); shot("13_new_coat_and_hand");
   reboot();
   check(app_status().coat == 1 && app_status().tone == 3, "and kept after a reboot");
-  app_input(Input::Hold, 0, 0, now); turn(1); tap(240, 240);   // new coat, then straight to sleep
+  hold(10); turn(1); tap(240, 240);   // new coat, then straight to sleep
   test_sleep_from("settings with a new coat", Mode::Settings);
   check(app_status().coat == 2, "and the new coat is kept");
-  app_input(Input::Hold, 0, 0, now); turn(-2); tap(240, 240);
+  hold(10); turn(-2); tap(240, 240);
   check(is(Mode::Settings), "reset asks twice");
   tap(240, 240); run(100);
   check(is(Mode::Picker) && app_status().coat == 0 && app_status().tone == 2, "reset goes back to the start");
@@ -254,7 +278,7 @@ int main() {
         menu(0); run(2000);            // mid-stroke (the bird has had time to land)
         shot(("pet_" + id + "_petting").c_str());
         run(6000);
-        press(); run(4000); shot(("pet_" + id + "_asleep").c_str()); press(); run(2500);
+        hold(3); run(4000); shot(("pet_" + id + "_asleep").c_str()); press(); run(2500);
       }
       menu(2); run(1200);
     }

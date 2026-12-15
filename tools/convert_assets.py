@@ -10,10 +10,12 @@ Output layout
     data/pets.json                              everything the firmware needs to know
     data/pets/<id>[/<coat>]/<id>_r_<frame>.png  192x192, facing right
     data/pets/<id>[/<coat>]/<id>_l_<frame>.png  same, mirrored (LVGL 8.3 can't flip)
-    data/pets/<id>[/<coat>]/portrait.png        256x256, for the pet picker
+    data/pets/<id>[/<coat>]/portrait.bin        256x256, for the pet picker (see save_raw)
     data/hand/<style>/<tone>_<frame>.png        192x192, sleeve cuff on the top edge
     data/scenes/<scene>.jpg                     1920x480 background
     data/items/<item>.png  data/ui/<icon>.png   96x96 toys, 72x72 menu icons
+    data/numbers/<1-10>.png                     180 tall: left half the number, right half
+                                                the order it is written in (black = first)
 """
 import json
 import shutil
@@ -35,6 +37,30 @@ DEFAULT_GROUND_Y = 336
 # really is. Scenes not listed here use DEFAULT_GROUND_Y.
 GROUND_Y = {"home": 400, "park": 392, "forest": 396, "garden": 396, "city": 420,
             "sky": 380, "meadow": 390, "beach": 392, "desert": 382, "canyon": 382}
+
+# How a hand writes each number: the middle of the marker line, as (x, y) points on
+# numbers.png shrunk to 1280x720. A number with two lists lifts the marker in between.
+STROKES = {
+    1: [[(125, 90), (123, 292)]],
+    2: [[(310, 123), (330, 100), (368, 88), (405, 105), (415, 140), (395, 180), (360, 220),
+         (310, 285), (340, 292), (390, 285), (438, 283)]],
+    3: [[(568, 102), (615, 86), (655, 100), (660, 130), (640, 160), (607, 178), (650, 190),
+         (682, 230), (670, 280), (620, 303), (575, 290), (557, 270)]],
+    4: [[(827, 95), (808, 170), (806, 200), (860, 202), (920, 195)], [(928, 92), (922, 180), (918, 296)]],
+    5: [[(1188, 90), (1103, 96), (1092, 140), (1078, 185), (1130, 173), (1175, 190), (1196, 240),
+         (1175, 285), (1120, 305), (1080, 292), (1066, 278)]],
+    6: [[(143, 445), (105, 470), (65, 530), (48, 590), (60, 635), (110, 660), (165, 640), (187, 590),
+         (165, 555), (125, 545), (75, 580)]],
+    7: [[(302, 458), (360, 455), (418, 453), (395, 515), (360, 590), (338, 655)]],
+    8: [[(655, 475), (640, 455), (605, 447), (560, 465), (552, 495), (600, 530), (650, 565), (662, 605),
+         (640, 650), (597, 663), (550, 650), (533, 610), (550, 570), (600, 532), (650, 505), (655, 475)]],
+    9: [[(898, 470), (880, 450), (845, 445), (800, 465), (785, 505), (800, 545), (835, 555), (875, 535),
+         (895, 490), (895, 570), (890, 660)]],
+    10: [[(1052, 462), (1048, 550), (1042, 658)],
+         [(1170, 462), (1130, 485), (1108, 540), (1108, 600), (1130, 645), (1165, 655), (1205, 640),
+          (1230, 590), (1232, 530), (1215, 480), (1170, 462)]],
+}
+NUMBER_HEIGHT = 180
 
 TOY = {"cat": "yarn", "bird": "feather_wand"}   # everyone else gets the ball
 
@@ -88,6 +114,17 @@ def save(im, path):
     im.save(path, optimize=True)
 
 
+def save_raw(im, path):
+    """Save as the bytes LVGL draws: 16-bit colour (low byte first), then transparency.
+
+    Unpacking a PNG this big needs more spare memory than the board has left.
+    """
+    p = np.array(im).astype(int)
+    c = (p[..., 0] >> 3) << 11 | (p[..., 1] >> 2) << 5 | p[..., 2] >> 3
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(np.stack([c & 255, c >> 8, p[..., 3]], -1).astype("uint8").tobytes())
+
+
 def fit(im, size):
     """Trim, then centre in a size x size square."""
     im = trim(im)
@@ -119,7 +156,7 @@ def convert_pet(pid, raw, out, manifest):
             top = int(ys[front].min())
             head = front & (ys < top + 24)
             spot = {"petted_top": top, "petted_x": int(xs[head].mean())}
-    save(fit(Image.open(raw / "base.png").convert("RGBA"), 256), out / "portrait.png")
+    save_raw(fit(Image.open(raw / "base.png").convert("RGBA"), 256), out / "portrait.bin")
     return spot
 
 
@@ -140,6 +177,39 @@ def convert_hand(style, tones, order):
                 low = ys > ys.max() - 12
                 touch = {"touch_x": int(xs[low].mean()), "touch_y": int(ys.max())}
     return touch
+
+
+def convert_number(sheet, n):
+    """Cut out one number and work out the order in which its ink goes down."""
+    scale = sheet.width / 1280
+    corners = np.array([p for s in STROKES[n] for p in s])
+    box = np.concatenate([corners.min(0) - 45, corners.max(0) + 45]) * scale
+    cell = sheet.crop(tuple(int(v) for v in box))
+    ink = np.array(cell)
+    ink[ink[:, :, 3] < 40] = 0                       # drop faint specks
+    cell = Image.fromarray(ink)
+    left, top, right, bottom = Image.fromarray(alpha(cell)).getbbox()
+    f = NUMBER_HEIGHT / (bottom - top)
+    im = resize(cell.crop((left, top, right, bottom)), f)
+    im = im.crop((0, 0, im.width, NUMBER_HEIGHT))
+
+    # Points along the strokes, evenly spaced, in the small picture's pixels.
+    dots = []
+    for stroke in STROKES[n]:
+        for a, b in zip(stroke, stroke[1:]):
+            a, b = ((np.array(p) * scale - box[:2].astype(int) - (left, top)) * f for p in (a, b))
+            steps = max(2, int(np.hypot(*(b - a))))
+            dots += [a + (b - a) * t for t in np.linspace(0, 1, steps, endpoint=False)]
+    dots = np.array(dots)
+    # Each pixel is inked when the marker passes the nearest point.
+    ys, xs = np.mgrid[:im.height, :im.width]
+    far = (xs[..., None] - dots[:, 0]) ** 2 + (ys[..., None] - dots[:, 1]) ** 2
+    order = (far.argmin(-1) * 255 // (len(dots) - 1)).astype("uint8")
+
+    both = Image.new("RGBA", (im.width * 2, im.height))
+    both.paste(im, (0, 0))
+    both.paste(Image.fromarray(order), (im.width, 0))
+    save(both, OUT / f"numbers/{n}.png")
 
 
 def title(s):
@@ -180,6 +250,10 @@ def main():
         save(fit(im, 96), OUT / f"items/{name}.png")
     for im, name in zip(split(RAW / "ui/icons_strip.png"), manifest["ui_icons_strip"]["order"]):
         save(fit(im, 72), OUT / f"ui/{name}.png")
+
+    sheet = Image.open(RAW / "numbers/numbers.png").convert("RGBA")
+    for n in STROKES:
+        convert_number(sheet, n)
 
     # The little heart that floats up after petting, drawn big then shrunk smooth.
     heart = Image.new("RGBA", (320, 320))

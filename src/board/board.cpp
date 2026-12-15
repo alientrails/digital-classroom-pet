@@ -56,21 +56,31 @@ static void input_task(void *) {
   Knob knob;
   int stepsSent = 0, x = 0, y = 0, startX = 0, startY = 0;
   bool touching = false;
-  uint32_t touchedAt = 0;
+  uint32_t touchedAt = 0, lastTouch = 0, lastTry = 0;
   for (;;) {
     uint32_t now = millis();
 
     KnobEvent k = knob.sample(expander.digitalRead(P5, true) == LOW, now);
-    if (k == KnobEvent::Press) send(Input::Press);
-    if (k == KnobEvent::Hold) send(Input::Hold);
+    if (k == KnobEvent::Count) send(Input::Count, knob.seconds());
+    // Pushing on the glass also clicks the knob. Let the tap below handle that one.
+    bool firmTap = knob.seconds() == 0 && lastTouch && now - lastTouch < 300;
+    if (k == KnobEvent::Press && !firmTap) send(Input::Press, knob.seconds());
 
     int steps = quarterSteps / 2;              // two quarter steps per click of the knob
     for (; stepsSent < steps; stepsSent++) send(Input::Turn, 1);
     for (; stepsSent > steps; stepsSent--) send(Input::Turn, -1);
 
+    // Now and then the touch chip does not answer at power-on, so keep trying.
+    if (!touchFound && now - lastTry >= 2000) {
+      lastTry = now;
+      touchFound = touch.begin(&Wire, TOUCH_ADDR);
+      if (touchFound) Serial.println("touch: CST826 found on a later try");
+    }
+
     // A tap is a short touch that stays in one place.
     bool down = touchFound && touch.touched();
     if (down) {
+      lastTouch = now;
       CST_TS_Point p = touch.getPoint(0);
       if (p.z) {                               // z is 0 if the finger lifted in between
         x = constrain(p.x, 0, 479);

@@ -37,6 +37,10 @@ void load_pet(int pet, int coat);
 void load_hand(int pet, int tone);
 void load_portrait(int pet, int coat);
 
+// One frame of a marker-pen number (n = 1 to 10) being written and then wiped away.
+// written and wiped go from 0 (not begun) to 1 (done).
+const lv_img_dsc_t *number_frame(int n, float written, float wiped);
+
 // Backgrounds use two buffers: one on screen, one being filled.
 int  scene_ground_y(const std::string &scene);
 bool scene_start(const std::string &scene);   // begin loading; false if still busy

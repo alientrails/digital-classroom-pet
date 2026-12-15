@@ -136,7 +136,11 @@
       "sleep"
     ]
   },
+  "numbers": {
+    "task": "dad89197-b8f4-4d34-8187-e134ad68d723"
+  },
   "raw_path_pattern": {
+    "numbers": "assets/raw/numbers/numbers.png",
     "pet_base": "assets/raw/pets/{pet}/base.png",
     "walk_strip": "assets/raw/pets/{pet}/walk_strip.png",
     "pose_strip": "assets/raw/pets/{pet}/pose_strip.png",
