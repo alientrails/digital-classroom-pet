@@ -1,3 +1,5 @@
+<p align="center"><a href="PROGRESS.md"><img src=".github/progress.svg" alt="Project progress: 67%" width="620"></a></p>
+
 # Digital classroom pet
 
 A gentle pet for a third-grade class, on an Elecrow CrowPanel 2.1" round touch screen with a knob.

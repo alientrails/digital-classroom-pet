@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="54" viewBox="0 0 620 54" role="img" aria-label="Project progress: 67% (Hardware testing)">
+  <!-- Project progress bar. To update by hand: set the fill rect width to percent x 6, and edit the two text labels. -->
+  <title>Project progress: 67% (Hardware testing)</title>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#8b949e">
+    <text x="10" y="18">Progress · Hardware testing</text>
+    <text x="610" y="18" text-anchor="end">67%</text>
+  </g>
+  <rect x="10" y="28" width="600" height="16" rx="8" fill="#8b949e" fill-opacity="0.3"/>
+  <rect x="10" y="28" width="402" height="16" rx="8" fill="#1f883d"/>
+</svg>
